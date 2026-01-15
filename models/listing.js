@@ -7,52 +7,70 @@ const listingSchema = new Schema({
     type: String,
     required: true,
   },
+
   description: {
     type: String,
   },
+
   image: {
     filename: {
       type: String,
+      default: "",
     },
     url: {
       type: String,
+      default: "",
     },
   },
+
   price: {
     type: Number,
+    required: true,
   },
+
   location: {
     type: String,
   },
+
   country: {
     type: String,
   },
+
+  // 🔹 REVIEWS
   reviews: [
     {
       type: Schema.Types.ObjectId,
       ref: "Review",
     },
   ],
+
+  // 🔹 OWNER
   owner: {
     type: Schema.Types.ObjectId,
     ref: "User",
   },
+
+  // 🔹 GEOMETRY (SAFE + OPTIONAL)
   geometry: {
     type: {
       type: String,
       enum: ["Point"],
-      required: true,
+      default: "Point",
     },
     coordinates: {
       type: [Number],
-      required: true,
+      default: [0, 0],
     },
   },
+
+  // 🔹 CATEGORY (ARRAY SUPPORT)
   category: {
-    type: String,
+    type: [String],
+    default: [],
   },
 });
 
+// 🔥 DELETE REVIEWS WHEN LISTING IS DELETED
 listingSchema.post("findOneAndDelete", async (listing) => {
   if (listing) {
     await Review.deleteMany({ _id: { $in: listing.reviews } });
